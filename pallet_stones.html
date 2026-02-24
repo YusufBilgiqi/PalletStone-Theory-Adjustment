@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pallet Stone Theory &amp; Adjustment</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070a0d;
+  --surface:#0c1118;
+  --card:#121820;
+  --card2:#182028;
+  --border:rgba(80,160,120,.08);
+  --border2:rgba(80,160,120,.16);
+  --bright:#e8f4ee;
+  --text:#c0d4c8;
+  --sub:#7aaa90;
+  --dim:#3a6a50;
+  --green:#50a878;
+  --green-dim:rgba(80,168,120,.10);
+  --green-mid:rgba(80,168,120,.20);
+  --gold:#c8a040;
+  --gold-dim:rgba(200,160,64,.10);
+  --steel:#5090c0;
+  --steel-dim:rgba(80,144,192,.10);
+  --rose:#c06070;
+  --rose-dim:rgba(192,96,112,.10);
+  --amber:#c08030;
+  --amber-dim:rgba(192,128,48,.10);
+  --sw:280px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',serif;font-weight:300;font-size:16px;line-height:1.78;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 25% at 50% -5%,rgba(80,168,120,.06) 0%,transparent 65%);pointer-events:none;z-index:0;}
+.app{display:grid;grid-template-columns:var(--sw) 1fr;height:100vh;overflow:hidden;position:relative;z-index:1;}
+
+.sidebar{background:var(--surface);border-right:1px solid var(--border2);display:flex;flex-direction:column;overflow:hidden;}
+.sb-head{padding:22px 18px 0;flex-shrink:0;}
+.sb-icon{width:24px;height:24px;margin-bottom:10px;background:linear-gradient(135deg,var(--green) 0%,#1a6040 60%,#082818 100%);clip-path:polygon(50% 5%,95% 28%,95% 72%,50% 95%,5% 72%,5% 28%);box-shadow:0 0 10px rgba(80,168,120,.3);}
+.sb-title{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--bright);line-height:1.3;letter-spacing:.4px;margin-bottom:3px;}
+.sb-sub{font-family:'DM Mono',monospace;font-size:8px;color:var(--sub);letter-spacing:2px;text-transform:uppercase;line-height:1.6;}
+.sb-rule{height:1px;background:linear-gradient(90deg,var(--green-mid),transparent);margin:14px 0 6px;}
+.sb-nav{flex:1;overflow-y:auto;padding:0 10px 12px;}
+.sb-nav::-webkit-scrollbar{width:2px;}
+.sb-nav::-webkit-scrollbar-thumb{background:rgba(80,168,120,.25);}
+.sb-grp{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2.5px;text-transform:uppercase;color:var(--green);padding:14px 8px 5px;}
+.sb-item{padding:7px 10px;border-radius:3px;cursor:pointer;font-family:'Cormorant Garamond',serif;font-size:13.5px;color:var(--sub);display:flex;align-items:flex-start;gap:8px;transition:all .13s;line-height:1.35;}
+.sb-item:hover{background:var(--green-dim);color:var(--text);}
+.sb-item.active{background:var(--green-mid);color:var(--bright);font-weight:600;}
+.sb-n{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--dim);flex-shrink:0;margin-top:2px;}
+.sb-item.active .sb-n{color:var(--green);}
+.sb-foot{padding:12px 18px;border-top:1px solid var(--border2);flex-shrink:0;}
+.sb-foot p{font-size:10px;color:var(--sub);line-height:1.7;font-family:'DM Mono',monospace;}
+
+.main{overflow-y:auto;}
+.main::-webkit-scrollbar{width:3px;}
+.main::-webkit-scrollbar-thumb{background:rgba(80,168,120,.18);}
+.panel{display:none;padding:38px 46px 70px;max-width:880px;}
+.panel.active{display:block;}
+
+.ph{margin-bottom:28px;}
+.ph-eye{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--green);margin-bottom:12px;}
+.ph h1{font-family:'Cinzel',serif;font-size:30px;font-weight:700;color:var(--bright);line-height:1.1;margin-bottom:10px;letter-spacing:.4px;}
+.ph h1 em{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;color:var(--green);font-size:32px;}
+.ph p{font-size:15.5px;color:var(--text);max-width:630px;line-height:1.82;}
+.ph-rule{height:1px;background:linear-gradient(90deg,rgba(80,168,120,.4),rgba(200,160,64,.12),transparent);margin-top:22px;}
+
+.sdiv{display:flex;align-items:center;gap:12px;margin:28px 0 14px;}
+.sdiv-tag{font-family:'DM Mono',monospace;font-size:7.5px;background:var(--green-dim);color:var(--green);border:1px solid rgba(80,168,120,.22);border-radius:2px;padding:2px 7px;flex-shrink:0;letter-spacing:2px;text-transform:uppercase;}
+.sdiv-tag.gold{background:var(--gold-dim);color:var(--gold);border-color:rgba(200,160,64,.22);}
+.sdiv-tag.steel{background:var(--steel-dim);color:var(--steel);border-color:rgba(80,144,192,.22);}
+.sdiv-tag.rose{background:var(--rose-dim);color:var(--rose);border-color:rgba(192,96,112,.22);}
+.sdiv-tag.amber{background:var(--amber-dim);color:var(--amber);border-color:rgba(192,128,48,.22);}
+.sdiv-line{flex:1;height:1px;background:var(--border2);}
+.sdiv-text{font-family:'Cinzel',serif;font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:var(--sub);flex-shrink:0;}
+
+.prose{font-size:15.5px;color:var(--text);line-height:1.85;margin:10px 0;}
+.prose strong{color:var(--bright);font-weight:600;}
+
+.callout{border-left:2px solid var(--green);padding:12px 16px;background:var(--green-dim);border-radius:0 4px 4px 0;margin:12px 0;font-size:14.5px;color:var(--text);line-height:1.78;}
+.callout.gold{border-color:var(--gold);background:var(--gold-dim);}
+.callout.steel{border-color:var(--steel);background:var(--steel-dim);}
+.callout.rose{border-color:var(--rose);background:var(--rose-dim);}
+.callout.amber{border-color:var(--amber);background:var(--amber-dim);}
+.callout strong{color:var(--bright);font-weight:600;}
+
+.warn{background:var(--rose-dim);border:1px solid rgba(192,96,112,.2);border-radius:4px;padding:13px 16px;margin:12px 0;display:flex;gap:10px;}
+.warn-icon{color:var(--rose);flex-shrink:0;font-size:13px;margin-top:3px;}
+.warn-text{font-size:14.5px;color:var(--text);line-height:1.75;}
+.warn-text strong{color:var(--rose);font-weight:600;}
+
+/* Stone anatomy diagram */
+.stone-diagram{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0;}
+.stone-card{background:var(--card);border:1px solid var(--border2);border-radius:4px;overflow:hidden;}
+.stone-head{padding:9px 14px;font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:var(--bright);letter-spacing:.4px;}
+.stone-head.entry{background:var(--steel-dim);border-bottom:1px solid rgba(80,144,192,.14);}
+.stone-head.exit{background:var(--gold-dim);border-bottom:1px solid rgba(200,160,64,.14);}
+.stone-body{padding:11px 14px;}
+.stone-parts{display:flex;flex-direction:column;gap:5px;}
+.sp{display:flex;gap:10px;align-items:baseline;}
+.sp-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--sub);min-width:110px;flex-shrink:0;}
+.sp-val{font-size:14px;color:var(--text);line-height:1.5;}
+.sp-val strong{color:var(--bright);}
+
+/* Action sequence — the four events */
+.action-seq{display:flex;flex-direction:column;gap:0;margin:13px 0;}
+.action-item{display:flex;gap:0;align-items:stretch;}
+.action-line{width:3px;flex-shrink:0;position:relative;}
+.action-line.lock{background:var(--steel);}
+.action-line.slide{background:var(--green);}
+.action-line.total{background:var(--gold);}
+.action-line.drop{background:var(--amber);}
+.action-line::before{content:'';position:absolute;top:14px;left:-5.5px;width:14px;height:14px;border-radius:50%;border:2px solid var(--bg);}
+.action-line.lock::before{background:var(--steel);}
+.action-line.slide::before{background:var(--green);}
+.action-line.total::before{background:var(--gold);}
+.action-line.drop::before{background:var(--amber);}
+.action-content{padding:2px 0 22px 20px;flex:1;}
+.action-tag{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+.action-tag.lock{color:var(--steel);}
+.action-tag.slide{color:var(--green);}
+.action-tag.total{color:var(--gold);}
+.action-tag.drop{color:var(--amber);}
+.action-title{font-family:'Cinzel',serif;font-size:13.5px;font-weight:700;color:var(--bright);letter-spacing:.3px;margin-bottom:5px;}
+.action-body{font-size:14.5px;color:var(--text);line-height:1.73;}
+.action-body strong{color:var(--bright);font-weight:600;}
+
+/* Standards table */
+.std-table{width:100%;border-collapse:collapse;margin:13px 0;}
+.std-table thead tr{border-bottom:1px solid var(--border2);}
+.std-table th{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--green);padding:9px 14px;text-align:left;}
+.std-table td{padding:9px 14px;border-bottom:1px solid var(--border);font-size:14.5px;color:var(--text);vertical-align:middle;line-height:1.6;}
+.std-table tr:last-child td{border-bottom:none;}
+.std-table tr:hover td{background:var(--card2);}
+.std-table td:first-child{font-family:'Cinzel',serif;font-size:13px;color:var(--bright);font-weight:600;}
+.std-table td:nth-child(2){font-family:'DM Mono',monospace;font-size:16px;color:var(--green);}
+.std-table .note{font-size:12.5px;color:var(--sub);}
+
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;margin:13px 0;}
+.cg-card{background:var(--card);border:1px solid var(--border2);border-radius:4px;overflow:hidden;}
+.cg-head{padding:8px 13px;font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:2px;text-transform:uppercase;}
+.cg-head.green{background:var(--green-dim);color:var(--green);border-bottom:1px solid rgba(80,168,120,.14);}
+.cg-head.gold{background:var(--gold-dim);color:var(--gold);border-bottom:1px solid rgba(200,160,64,.14);}
+.cg-head.steel{background:var(--steel-dim);color:var(--steel);border-bottom:1px solid rgba(80,144,192,.14);}
+.cg-head.rose{background:var(--rose-dim);color:var(--rose);border-bottom:1px solid rgba(192,96,112,.14);}
+.cg-head.amber{background:var(--amber-dim);color:var(--amber);border-bottom:1px solid rgba(192,128,48,.14);}
+.cg-body{padding:11px 13px;font-size:14.5px;color:var(--text);line-height:1.75;}
+.cg-body strong{color:var(--bright);}
+
+/* Drop diagram boxes */
+.drop-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0;}
+.drop-card{background:var(--card);border:1px solid var(--border2);border-radius:4px;padding:14px;}
+.drop-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.drop-label.inside{color:var(--steel);}
+.drop-label.outside{color:var(--amber);}
+.drop-body{font-size:14.5px;color:var(--text);line-height:1.73;}
+.drop-body strong{color:var(--bright);}
+
+/* Step list */
+.step-list{display:flex;flex-direction:column;gap:6px;margin:13px 0;}
+.step-item{display:flex;gap:14px;background:var(--card);border:1px solid var(--border2);border-radius:4px;padding:12px 16px;align-items:flex-start;}
+.step-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--green);min-width:22px;margin-top:3px;flex-shrink:0;}
+.step-title{font-size:12px;color:var(--bright);font-weight:600;margin-bottom:4px;line-height:1.35;font-family:'Cinzel',serif;letter-spacing:.3px;}
+.step-detail{font-size:14.5px;color:var(--text);line-height:1.75;}
+.step-detail strong{color:var(--bright);font-weight:600;}
+
+/* Tool cards */
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:13px 0;}
+.tool-card{background:var(--card);border:1px solid var(--border2);border-radius:4px;padding:13px;}
+.tool-name{font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--bright);margin-bottom:3px;letter-spacing:.3px;}
+.tool-cost{font-family:'DM Mono',monospace;font-size:9px;color:var(--sub);margin-bottom:7px;letter-spacing:1px;}
+.tool-body{font-size:14px;color:var(--text);line-height:1.7;}
+.tool-body strong{color:var(--bright);}
+
+/* Cause → effect */
+.ce-list{display:flex;flex-direction:column;gap:6px;margin:13px 0;}
+.ce-item{background:var(--card);border:1px solid var(--border2);border-radius:4px;overflow:hidden;}
+.ce-cause{padding:8px 13px;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.ce-cause.rose{background:var(--rose-dim);color:var(--rose);}
+.ce-cause.amber{background:var(--amber-dim);color:var(--amber);}
+.ce-cause.steel{background:var(--steel-dim);color:var(--steel);}
+.ce-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.ce-effect{padding:9px 13px;font-size:14.5px;color:var(--text);line-height:1.7;}
+.ce-effect strong{color:var(--bright);}
+
+.hamburger{display:none;position:fixed;top:14px;left:14px;z-index:100;background:var(--card);border:1px solid var(--border2);border-radius:3px;padding:8px 10px;cursor:pointer;color:var(--green);font-size:16px;}
+@media(max-width:820px){
+  .app{grid-template-columns:1fr;}
+  .sidebar{position:fixed;left:-100%;top:0;height:100vh;width:280px;z-index:99;transition:left .25s;}
+  .sidebar.open{left:0;}
+  .hamburger{display:block;}
+  .panel{padding:22px 18px 60px;}
+  .main{padding-top:50px;}
+  .stone-diagram{grid-template-columns:1fr;}
+  .drop-grid{grid-template-columns:1fr;}
+  .tool-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<button class="hamburger" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+<div class="app">
+<aside class="sidebar">
+  <div class="sb-head">
+    <div class="sb-icon"></div>
+    <div class="sb-title">Pallet Stone Theory<br>&amp; Adjustment</div>
+    <div class="sb-sub">Lock · Drop · Shellac · Technique</div>
+    <div class="sb-rule"></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-grp">Part 1 — Theory</div>
+    <div class="sb-item active" onclick="nav(this,'p0')"><span class="sb-n">01</span>Why Adjustment Is Confusing</div>
+    <div class="sb-item" onclick="nav(this,'p1')"><span class="sb-n">02</span>Stone &amp; Tooth Anatomy</div>
+    <div class="sb-item" onclick="nav(this,'p2')"><span class="sb-n">03</span>Entry vs. Exit Stone</div>
+    <div class="sb-item" onclick="nav(this,'p3')"><span class="sb-n">04</span>Lock — The First Action</div>
+    <div class="sb-item" onclick="nav(this,'p4')"><span class="sb-n">05</span>Draw &amp; Slide</div>
+    <div class="sb-item" onclick="nav(this,'p5')"><span class="sb-n">06</span>Total Lock</div>
+    <div class="sb-item" onclick="nav(this,'p6')"><span class="sb-n">07</span>Drop — Inside &amp; Outside</div>
+    <div class="sb-item" onclick="nav(this,'p7')"><span class="sb-n">08</span>Standards Summary</div>
+
+    <div class="sb-grp">Part 2 — Adjustment</div>
+    <div class="sb-item" onclick="nav(this,'p8')"><span class="sb-n">09</span>Tools — Bergeron vs. Reticle Lens</div>
+    <div class="sb-item" onclick="nav(this,'p9')"><span class="sb-n">10</span>Shellac — Types &amp; Preparation</div>
+    <div class="sb-item" onclick="nav(this,'p10')"><span class="sb-n">11</span>Pallet Warmers</div>
+    <div class="sb-item" onclick="nav(this,'p11')"><span class="sb-n">12</span>Using the Reticle Lens</div>
+    <div class="sb-item" onclick="nav(this,'p12')"><span class="sb-n">13</span>Sourcing Replacement Stones</div>
+    <div class="sb-item" onclick="nav(this,'p13')"><span class="sb-n">14</span>Setting &amp; Adjusting Stones</div>
+    <div class="sb-item" onclick="nav(this,'p14')"><span class="sb-n">15</span>Fault Diagnosis — Which Stone, Which Direction</div>
+  </nav>
+  <div class="sb-foot"><p>Pallet Stone Theory &amp; Adjustment<br>Part 1 &amp; 2 — Complete Reference<br>Lock · Slide · Drop · Shellac</p></div>
+</aside>
+
+<main class="main">
+
+<!-- 01 WHY IT'S CONFUSING -->
+<div class="panel active" id="p0">
+  <div class="ph">
+    <div class="ph-eye">Theory · Section 01</div>
+    <h1>Why Adjustment <em>Is Confusing</em></h1>
+    <p>Pallet stone adjustment is consistently described as the most confusing adjustment in watchmaking — not because the mechanics are complex, but because one stone adjustment affects everything at once.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="warn"><span class="warn-icon">⚠</span><div class="warn-text"><strong>Moving one pallet stone changes three things simultaneously:</strong> the escape wheel tooth's position on that stone, the tooth's position on the other stone, and the clearances between other parts inside the escapement. Moving the wrong stone in the wrong direction compounds problems rather than solving them.</div></div>
+
+  <p class="prose">Most watchmakers who struggle with pallet stones are missing the foundational understanding: they don't know what <em>should</em> be happening when the escapement is running correctly. Without that picture, every adjustment is a guess, and guessing leads to the classic cycle of moving stones in the wrong direction, creating new problems, and chasing the tail around in circles.</p>
+
+  <div class="cg">
+    <div class="cg-card"><div class="cg-head green">What You Need First</div><div class="cg-body">A clear understanding of the nomenclature of both stone and tooth, and an exact understanding of how they interact through every phase of the escapement cycle. Adjustment makes no sense without this foundation.</div></div>
+    <div class="cg-card"><div class="cg-head gold">What Controls What</div><div class="cg-body"><strong>Lock and drop</strong> are controlled by pallet stone position.<br><strong>Slide and total lock</strong> are controlled by banking pin position.<br>Confusing these — especially trying to fix lock problems with banking pin adjustments — is the most common error.</div></div>
+    <div class="cg-card"><div class="cg-head steel">The Cascade Effect</div><div class="cg-body">Everything in the escapement starts at the pallet stones. Lock affects amplitude. Drop affects unlock ability. Inside and outside drop must be equal. One incorrect stone position creates multiple apparent faults across the entire escapement.</div></div>
+  </div>
+</div>
+
+<!-- 02 ANATOMY -->
+<div class="panel" id="p1">
+  <div class="ph">
+    <div class="ph-eye">Theory · Section 02</div>
+    <h1>Stone &amp; Tooth <em>Anatomy</em></h1>
+    <p>The stone and tooth share the same four-part naming convention. Both have a locking face, an impulse face, a locking corner, and a let-off corner. Contact between tooth and stone always occurs at the locking corner of the tooth only — not the full face.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="stone-diagram">
+    <div class="stone-card">
+      <div class="stone-head entry">Pallet Stone — Four Parts</div>
+      <div class="stone-body">
+        <div class="stone-parts">
+          <div class="sp"><span class="sp-label">Locking Face</span><span class="sp-val">Where the tooth <strong>lands first</strong> when it makes contact with the stone</span></div>
+          <div class="sp"><span class="sp-label">Impulse Face</span><span class="sp-val">Where the tooth <strong>slides across</strong> before exiting off the stone — the lubricated surface</span></div>
+          <div class="sp"><span class="sp-label">Locking Corner</span><span class="sp-val">Junction between locking and impulse faces — <strong>where impulse travel begins</strong></span></div>
+          <div class="sp"><span class="sp-label">Let-off Corner</span><span class="sp-val">Where the tooth <strong>loses contact</strong> with the stone — the exit point</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="stone-card">
+      <div class="stone-head exit">Escape Wheel Tooth — Same Four Parts</div>
+      <div class="stone-body">
+        <div class="stone-parts">
+          <div class="sp"><span class="sp-label">Locking Face</span><span class="sp-val">Rear face of the tooth — rests on the stone's locking face</span></div>
+          <div class="sp"><span class="sp-label">Impulse Face</span><span class="sp-val">Upper surface (the lift) — slides across the stone's impulse face</span></div>
+          <div class="sp"><span class="sp-label">Locking Corner</span><span class="sp-val"><strong>Only point of contact</strong> between tooth and stone during lock — reduced friction design</span></div>
+          <div class="sp"><span class="sp-label">Let-off Corner</span><span class="sp-val">Where the tooth departs the stone</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout gold"><strong>Contact is always locking corner to locking face only.</strong> When the tooth is resting on the stone, it is only the locking corner of the tooth making contact — not the full locking face of the tooth. This design reduces friction. The angled corner also acts as a moving lubricant reservoir.</div>
+</div>
+
+<!-- 03 ENTRY VS EXIT -->
+<div class="panel" id="p2">
+  <div class="ph">
+    <div class="ph-eye">Theory · Section 03</div>
+    <h1>Entry vs. <em>Exit Stone</em></h1>
+    <p>The two pallet stones are not interchangeable. Each has a different locking corner angle determined by the different geometry of the tooth as it passes through each side of the pallet fork.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="stone-diagram">
+    <div class="stone-card">
+      <div class="stone-head entry">Entry Stone</div>
+      <div class="stone-body">
+        <div class="stone-parts">
+          <div class="sp"><span class="sp-label">Also called</span><span class="sp-val">Receiving pallet</span></div>
+          <div class="sp"><span class="sp-label">Locking angle</span><span class="sp-val"><strong>≈ 6°</strong> — smaller, closer to flat</span></div>
+          <div class="sp"><span class="sp-label">Side</span><span class="sp-val">Entry (receiving) side of pallet pivot</span></div>
+          <div class="sp"><span class="sp-label">Visual ID</span><span class="sp-val">The stone with the smaller, nearly flat angle</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="stone-card">
+      <div class="stone-head exit">Exit Stone</div>
+      <div class="stone-body">
+        <div class="stone-parts">
+          <div class="sp"><span class="sp-label">Also called</span><span class="sp-val">Discharging pallet</span></div>
+          <div class="sp"><span class="sp-label">Locking angle</span><span class="sp-val"><strong>≈ 18°</strong> — larger, more pronounced</span></div>
+          <div class="sp"><span class="sp-label">Side</span><span class="sp-val">Exit (discharging) side of pallet pivot</span></div>
+          <div class="sp"><span class="sp-label">Visual ID</span><span class="sp-val">The stone with the larger, more obvious angle</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout"><strong>Rule:</strong> smaller angle → entry side. Larger angle → exit side. The different angles accommodate the different path the escape wheel tooth takes when passing through each pallet — the geometry is specific to each side and the stones cannot be swapped.</div>
+  <div class="callout gold"><strong>Verifying a replacement stone:</strong> line up the replacement stone alongside the damaged stone. If the angles on both stones are the same, the replacements will form a straight line when aligned. Mismatched angles will show as a kink in the line.</div>
+</div>
+
+<!-- 04 LOCK -->
+<div class="panel" id="p3">
+  <div class="ph">
+    <div class="ph-eye">Theory · Section 04</div>
+    <h1>Lock — <em>The First Action</em></h1>
+    <p>Lock is the moment a tooth lands on a pallet stone. Everything else in the escapement sequence depends on lock being set correctly — and its amount is controlled entirely by pallet stone position, not banking pins.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <p class="prose">When a tooth lets off from one stone, another tooth comes around and lands on the other stone. The point of first contact — locking corner of the tooth meeting the locking face of the stone — is lock. At this moment, <strong>the pallet lever is not yet touching the banking pin</strong>.</p>
+
+  <table class="std-table">
+    <thead><tr><th>Beat Rate</th><th>Lock Amount</th><th>Measured From</th></tr></thead>
+    <tbody>
+      <tr><td>18,000 BPH</td><td>1/6 impulse face</td><td>Locking corner of stone to locking corner of tooth</td></tr>
+      <tr><td>High beat</td><td>&lt; 1/6 (smaller)</td><td>As beat increases, lock gets smaller</td></tr>
+      <tr><td>~1/12 (danger zone)</td><td>Risk threshold</td><td class="note">If tooth's locking corner is rounded, tooth may land on impulse face — escapement fails to run</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout rose"><strong>High-beat movements with erratic timegrapher trace lines:</strong> inspect the locking corners of all teeth first. When lock approaches 1/12 of the impulse face length, a worn or rounded locking corner can cause the tooth to land on the impulse face instead of the locking face — the escapement will not run correctly.</div>
+
+  <div class="sdiv"><span class="sdiv-tag">CONSEQUENCES</span><div class="sdiv-line"></div><span class="sdiv-text">When Lock Is Wrong</span></div>
+  <div class="ce-list">
+    <div class="ce-item">
+      <div class="ce-cause rose"><div class="ce-dot"></div>Lock Too Deep — Stone Pulled Out Too Far</div>
+      <div class="ce-effect">Escape wheel must <strong>back up further</strong> to unlock — more energy consumed to unlock means less energy reaches the balance → <strong>lower amplitude</strong>. Also creates other fault conditions downstream.</div>
+    </div>
+    <div class="ce-item">
+      <div class="ce-cause amber"><div class="ce-dot"></div>Lock Too Minimal — Stone Pushed In Too Far</div>
+      <div class="ce-effect">Insufficient lock means the escapement cannot maintain safety. <strong>Guard pin and fork horn clearances are compromised</strong>. Watch may overbank during shocks.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 05 DRAW & SLIDE -->
+<div class="panel" id="p4">
+  <div class="ph">
+    <div class="ph-eye">Theory · Section 05</div>
+    <h1>Draw <em>&amp; Slide</em></h1>
+    <p>After lock occurs, draw pulls the tooth further into the stone and the lever toward the banking pin. The additional movement from lock to banking contact is slide. Slide is entirely controlled by banking pin position — pallet stone adjustment does not affect it.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="action-seq">
+    <div class="action-item"><div class="action-line lock"></div><div class="action-content"><div class="action-tag lock">Step 1 — Lock</div><div class="action-title">Tooth Lands on Locking Face</div><div class="action-body">Locking corner of tooth contacts locking face of stone. Pallet lever <strong>not yet touching</strong> the banking pin. Lock amount = 1/6 of impulse face on 18k BPH.</div></div></div>
+    <div class="action-item"><div class="action-line slide"></div><div class="action-content"><div class="action-tag slide">Step 2 — Draw → Slide</div><div class="action-title">Tooth Slides Further — Lever Moves to Banking</div><div class="action-body">Mainspring force through the angles of tooth and stone generates draw — the force that snaps the lever to its banking. Draw pulls the tooth <strong>further down the locking face</strong>. This additional travel is slide. Slide continues until the lever hits the banking pin. <strong>Slide amount = banking pin position</strong>, not stone position.</div></div></div>
+  </div>
+
+  <div class="callout"><strong>Why slide exists:</strong> the sole purpose of slide is to move the guard pin tip away from the safety roller edge — creating the clearance needed as the system comes to rest. The amount of slide required depends on the length of the guard pin, which can vary between movements of the same calibre. Stone adjustment does not affect slide — but you must understand slide to work with movable banking pins.</div>
+
+  <div class="callout gold"><strong>Draw during assembly check:</strong> when you install the pallet fork and apply a small amount of wind, then move the fork back and forth between the banking pins — the snapping force you feel is draw. It should be present and firm. The strength of draw is influenced by stone position (too far in or out) but draw itself is not what you adjust for during stone positioning.</div>
+</div>
+
+<!-- 06 TOTAL LOCK -->
+<div class="panel" id="p5">
+  <div class="ph">
+    <div class="ph-eye">Theory · Section 06</div>
+    <h1><em>Total Lock</em></h1>
+    <p>Total lock is lock plus slide — the final resting position of the tooth on the stone's locking face when the pallet lever is against the banking pin. It is the sum of both events and reflects both stone position and banking pin position.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="action-seq">
+    <div class="action-item"><div class="action-line lock"></div><div class="action-content"><div class="action-tag lock">Lock</div><div class="action-title">Initial Contact Position</div><div class="action-body">1/6 of impulse face — controlled by <strong>pallet stone position</strong>.</div></div></div>
+    <div class="action-item"><div class="action-line slide"></div><div class="action-content"><div class="action-tag slide">+ Slide</div><div class="action-title">Additional Travel to Banking</div><div class="action-body">Can equal lock (1/6) or slightly less — controlled by <strong>banking pin position</strong>.</div></div></div>
+    <div class="action-item"><div class="action-line total"></div><div class="action-content"><div class="action-tag total">= Total Lock</div><div class="action-title">Final Resting Position</div><div class="action-body">Lock + slide. <strong>Should not exceed 1/3 of the impulse face length</strong> on 18k BPH. The greater the slide, the greater the amplitude loss — total lock should be as small as possible while still providing correct guard pin and fork horn clearance.</div></div></div>
+  </div>
+
+  <table class="std-table">
+    <thead><tr><th>Component</th><th>Standard (18k BPH)</th><th>Controlled by</th></tr></thead>
+    <tbody>
+      <tr><td>Lock (drop lock)</td><td>1/6 impulse face</td><td>Pallet stone position</td></tr>
+      <tr><td>Slide</td><td>≤ 1/6 impulse face</td><td>Banking pin position</td></tr>
+      <tr><td>Total Lock</td><td>≤ 1/3 impulse face</td><td>Both combined</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 07 DROP -->
+<div class="panel" id="p6">
+  <div class="ph">
+    <div class="ph-eye">Theory · Section 07</div>
+    <h1>Drop — Inside <em>&amp; Outside</em></h1>
+    <p>Drop is the only phase where the escape wheel teeth and pallet stones are not in contact. It is the free rotation of the wheel between releasing one stone and landing on the other. Drop must be present for unlocking to be possible — and must be equal on both sides.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <p class="prose">When a tooth lets off from a stone, the escape wheel turns freely until the next tooth locks on the opposite stone. This free arc is drop. Drop is also required so the escape wheel can back up slightly during unlocking — if there is no drop, the stone cannot clear its tooth when trying to reverse, and the escapement jams.</p>
+
+  <div class="drop-grid">
+    <div class="drop-card">
+      <div class="drop-label inside">Inside Drop</div>
+      <div class="drop-body">Occurs when a tooth lets off the <strong>entry stone</strong>. Measured as the space between the let-off corner of the entry stone and the let-off corner of the tooth that just left — at the moment another tooth locks onto the exit stone. Called "inside" because the released tooth lands <strong>between</strong> the two pallet stones.</div>
+    </div>
+    <div class="drop-card">
+      <div class="drop-label outside">Outside Drop</div>
+      <div class="drop-body">Occurs when a tooth lets off the <strong>exit stone</strong>. Measured as the space between the let-off corner of the exit stone and the let-off corner of the tooth as it comes off — at the instant another tooth lands on the entry side. Called "outside" because the released tooth is <strong>outside</strong> the pallet stones.</div>
+    </div>
+  </div>
+
+  <div class="warn"><span class="warn-icon">⚠</span><div class="warn-text"><strong>Drop is affected by pallet stone adjustment</strong> — moving a stone changes both the lock on that side and the drop on the opposite side. Inside and outside drop must be equal. When one drop is wider than the other, the narrow-drop side cannot unlock — the tooth gets trapped against the stone and the escapement stops.</div></div>
+
+  <div class="callout"><strong>Measure drop at lock (drop lock), not at total lock.</strong> Total lock position is influenced by banking pin spacing. If banking pins are spread too far, total lock position is extended and the drop measurement will be distorted. Drop lock position is controlled by the stone alone and gives a clean, banking-independent measurement.</div>
+
+  <div class="callout gold"><strong>Measuring drop with the reticle lens:</strong> the toe of the escape wheel tooth to the let-off corner of the pallet stone — measured when a tooth is locked on the opposite side. Use the same magnification and index scale you used for measuring lock to compare inside and outside drop directly.</div>
+</div>
+
+<!-- 08 STANDARDS SUMMARY -->
+<div class="panel" id="p7">
+  <div class="ph">
+    <div class="ph-eye">Theory · Section 08</div>
+    <h1><em>Standards</em> Summary</h1>
+    <p>All critical measurements for the 18,000 BPH movement, what controls each, and what the consequences of incorrect settings are.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <table class="std-table">
+    <thead><tr><th>Measurement</th><th>Standard</th><th>Controlled By</th><th>If Wrong</th></tr></thead>
+    <tbody>
+      <tr><td>Lock (drop lock)</td><td>1/6 impulse face</td><td>Pallet stone position</td><td>Too deep: amplitude loss. Too shallow: safety failure, overbanking risk</td></tr>
+      <tr><td>Slide</td><td>≤ 1/6 impulse face</td><td>Banking pin position</td><td>Too much: amplitude loss. Too little: guard pin hits safety roller</td></tr>
+      <tr><td>Total Lock</td><td>≤ 1/3 impulse face</td><td>Stone + banking combined</td><td>Over 1/3: significant amplitude loss. Under minimum: safety inadequate</td></tr>
+      <tr><td>Inside Drop</td><td>Equal to outside drop</td><td>Pallet stone position</td><td>Unequal: narrow-drop side cannot unlock — escapement stops</td></tr>
+      <tr><td>Outside Drop</td><td>Equal to inside drop</td><td>Pallet stone position</td><td>Unequal: narrow-drop side cannot unlock — escapement stops</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout"><strong>The complete picture:</strong> lock and drop → controlled by stones. Slide and total lock → controlled by banking. Drop must be equal on both sides. Total lock must not exceed 1/3 of the impulse face. When these four conditions are all correct and equal on both sides, the escapement is correctly adjusted.</div>
+</div>
+
+<!-- 09 TOOLS -->
+<div class="panel" id="p8">
+  <div class="ph">
+    <div class="ph-eye">Adjustment · Section 09</div>
+    <h1>Tools — Bergeron <em>vs. Reticle Lens</em></h1>
+    <p>Pallet stone adjustments are made in hundredths of a millimetre. Two methods exist for referencing these movements — professional escapement equipment and an accessible alternative using a reticle lens.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="tool-grid">
+    <div class="tool-card">
+      <div class="tool-name">Bergeron 2229-03 + Heater 30460</div>
+      <div class="tool-cost">≈ $2,000 — Professional standard</div>
+      <div class="tool-body">Holds the pallet fork on a heater and provides an index dial that measures the exact amount of stone movement. Heats both pallet stones simultaneously — the secure holding prevents the unworked stone from moving. The definitive professional solution but rarely justifiable for occasional home use.</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-name">Reticle Eyepiece Lens</div>
+      <div class="tool-cost">≈ $50 — Accessible alternative</div>
+      <div class="tool-body">A graduated scale imposed on the eyepiece lens of a microscope. Allows indexing of stone position before and after adjustment for reference. Also enables visual verification of lock amount, total lock, and drop — both inside and outside. More time-consuming but completely viable for occasional stone work.</div>
+    </div>
+  </div>
+
+  <div class="callout gold"><strong>Using liquid shellac as a temporary hold:</strong> before permanently securing a stone, liquid shellac can hold it in place while checking adjustments. Apply, heat briefly to burn off the alcohol and harden, then verify lock and drop. Only permanently set with solid shellac once measurements are confirmed correct.</div>
+</div>
+
+<!-- 10 SHELLAC -->
+<div class="panel" id="p9">
+  <div class="ph">
+    <div class="ph-eye">Adjustment · Section 10</div>
+    <h1>Shellac — Types <em>&amp; Preparation</em></h1>
+    <p>Pallet stones are secured with shellac. Two forms are used — solid flake shellac for permanent setting, and liquid shellac for temporary positioning during adjustment. The correct type of shellac and preparation method both matter.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="cg">
+    <div class="cg-card"><div class="cg-head green">Correct Type</div><div class="cg-body"><strong>De-waxed orange flake shellac.</strong> Buy the smallest quantity available — even a very small amount will last a lifetime of occasional pallet work.</div></div>
+    <div class="cg-card"><div class="cg-head amber">Heat Source</div><div class="cg-body">Spirit lamp with <strong>denatured alcohol</strong> — burns clean. The standard for hundreds of years. Available for under $10. Never apply a direct flame to the pallet fork itself — this can distort the fork.</div></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">SOLID SHELLAC</span><div class="sdiv-line"></div><span class="sdiv-text">Permanent Setting Method</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Pull a Shellac String</div><div class="step-detail">Hold a shellac flake with one pair of tweezers. Heat on the spirit lamp. Grab the soft shellac with a second pair of tweezers and pull out a long strand. Pull slowly at first then quickly to produce a tapered string — the taper gives sections of various useful thicknesses.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Select the Right Section</div><div class="step-detail">Find a section of the string that is the right diameter for the pallet slot being worked on. Break off a piece with fine-tip tweezers.</div></div></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">LIQUID SHELLAC</span><div class="sdiv-line"></div><span class="sdiv-text">Temporary Positioning Method</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Mix Shellac Flakes with Denatured Alcohol</div><div class="step-detail">Start with a teaspoon or two of flakes. Add enough denatured alcohol to wet well. Give it time to dissolve, stir, then add a small amount more alcohol as needed. Target consistency: <strong>similar to pancake syrup</strong>. No exact recipe — adjust by feel.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Apply and Cure</div><div class="step-detail">Apply liquid shellac to the pallet slot. Heat briefly to burn off the alcohol and harden. The stone is now held securely enough for checking adjustments, but can still be repositioned with heat. Store long-term in a sealed jar — add alcohol to re-thin as needed. Virtually unlimited shelf life.</div></div></div>
+  </div>
+</div>
+
+<!-- 11 PALLET WARMERS -->
+<div class="panel" id="p10">
+  <div class="ph">
+    <div class="ph-eye">Adjustment · Section 11</div>
+    <h1><em>Pallet Warmers</em></h1>
+    <p>A pallet warmer heats only one side of the pallet fork at a time, allowing the stone on the heated side to be moved without disturbing the other. No longer manufactured — sourced from the secondary market.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="callout rose"><strong>Never heat both sides simultaneously</strong> unless the fork is absolutely secured (as in the Bergeron tool). If the unworked stone is free and gets hot enough to soften its shellac, it can shift position — creating a new fault while correcting the first.</div>
+
+  <div class="sdiv"><span class="sdiv-tag">TYPES AVAILABLE</span><div class="sdiv-line"></div><span class="sdiv-text">Vintage Warmer Styles</span></div>
+  <div class="cg">
+    <div class="cg-card"><div class="cg-head steel">Split Brass Warmer with Lever</div><div class="cg-body">Common. Brass body, split design ensures only one pallet side heats. Lever locks the pallet fork in position during heating. Functional and widely found on eBay.</div></div>
+    <div class="cg-card"><div class="cg-head steel">Steel Table Warmer</div><div class="cg-body">Similar in principle to the brass version with a steel work surface. Split table design. Holds the fork during heating.</div></div>
+    <div class="cg-card"><div class="cg-head gold">Aluminium Body Warmer (Preferred)</div><div class="cg-body">Aluminium heats evenly and holds heat longer than brass, giving more working time per heat cycle. Does not have a split table, but holds the pallet fork stably between fixed pins with a sliding key lock. <strong>Verify the sliding key is level with the table surface before use</strong> — may need to be flattened with a steel block and fine sandpaper, and pins re-staked.</div></div>
+  </div>
+
+  <div class="callout"><strong>Sourcing:</strong> pallet warmers are not made new by any current supplier. Search eBay for vintage examples. Many different versions exist — all work on the same principle. The aluminium version is the preferred style for its heat retention and fork stability.</div>
+</div>
+
+<!-- 12 RETICLE LENS -->
+<div class="panel" id="p11">
+  <div class="ph">
+    <div class="ph-eye">Adjustment · Section 12</div>
+    <h1>Using the <em>Reticle Lens</em></h1>
+    <p>The reticle lens turns a standard microscope eyepiece into a measurement reference tool. The scale stays fixed in the eyepiece — zooming the microscope changes how many scale units the stone occupies, but the scale itself does not change size.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Index the Impulse Face — Divide Into Sixths</div><div class="step-detail">Adjust the microscope magnification until the impulse face of the pallet stone is divided into exactly six sections by the reticle scale lines — each line representing 1/6 of the face length. Lock the magnification at this level. <strong>Do not change magnification for the rest of the session</strong> — the scale-to-stone relationship must remain constant.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Check Lock Amount</div><div class="step-detail">At drop lock position: count how many scale sections the escape wheel tooth occupies on the locking face. <strong>Should equal one section = 1/6.</strong> Two sections = too deep. Less than one = too shallow.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Check Total Lock</div><div class="step-detail">At total lock (lever on banking): count sections occupied. <strong>Should be approximately 1½–2 sections = ≤ 1/3 of the impulse face.</strong> On a correctly set 18k BPH movement, the tooth should sit just under two sections.</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Check Inside and Outside Drop</div><div class="step-detail">Measure drop at the drop lock position — not total lock. Compare the space (toe of tooth to let-off corner of stone) on entry vs. exit sides. These should be <strong>equal in scale-unit count</strong>. Inequality means a stone adjustment is needed.</div></div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-body"><div class="step-title">Index Stone Position Before Adjusting</div><div class="step-detail">Before moving a stone, zoom the view as large as possible (making the scale lines as small as possible relative to the stone). Count scale lines from a stone corner to the outside of the pallet slot — record the number. After any adjustment, recount and record the new number. This gives a reference for how far the stone was moved, and a guide back if the adjustment was too much.</div></div></div>
+  </div>
+
+  <div class="callout gold"><strong>The scale does not change when you zoom.</strong> The reticle is in the eyepiece — the scale size is fixed. When you zoom in, the stone appears larger relative to the scale, making each scale division smaller relative to the stone. This means you can index at low magnification (6 sections = impulse face) and then zoom in for stone position indexing — the scale relationship remains valid as long as the microscope itself is not refocused.</div>
+</div>
+
+<!-- 13 SOURCING STONES -->
+<div class="panel" id="p12">
+  <div class="ph">
+    <div class="ph-eye">Adjustment · Section 13</div>
+    <h1>Sourcing <em>Replacement Stones</em></h1>
+    <p>Pallet stones are not standard-sized components that can be substituted freely. The correct stone for a given movement must be found — but there are practical options when exact replacements are unavailable.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Search Jules Borel's Database</div><div class="step-detail">Log in to Jules Borel's parts database. Navigate to the manufacturer and movement calibre. Click on the pallet fork to see all movements using the same fork — all will have compatible pallet stones. This is the primary search method.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Search eBay by Movement</div><div class="step-detail">Stones sold specifically for the movement calibre on eBay. If found, always the best option — stones proven to be correct for that specific movement.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Source a Replacement Pallet Fork</div><div class="step-detail">If stones cannot be found individually, replace the entire pallet fork. <strong>Watch for pivot size compatibility</strong> — particularly in older pocket watches, a replacement fork may have different pivot sizes. If the fork is compatible, remove the stone needed and store the remainder as spare parts.</div></div></div>
+  </div>
+
+  <div class="callout"><strong>Verifying a replacement stone:</strong> line up the candidate stone alongside the stone being replaced (or alongside a known-good stone from the same pallet). If the locking corner angles match, the stones will form a straight line when aligned end-to-end. Any angle difference will show as a visible kink — the replacement is wrong.</div>
+</div>
+
+<!-- 14 SETTING & ADJUSTING -->
+<div class="panel" id="p13">
+  <div class="ph">
+    <div class="ph-eye">Adjustment · Section 14</div>
+    <h1>Setting <em>&amp; Adjusting Stones</em></h1>
+    <p>The complete workflow for setting pallet stones from scratch — initial placement, temporary securing, checking, and permanently setting once all measurements are confirmed correct.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Inspect Banking and Fork for Wear First</div><div class="step-detail">Before placing stones, inspect the banking surface and the pallet fork contact area for wear. Any wear here affects the amount of slide — and therefore total lock — independent of stone position. Fixed banking: check the pallet bridge/plate machined surface and the fork contact point for wear.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Apply Liquid Shellac to Each Slot</div><div class="step-detail">Add a small amount of liquid shellac to each pallet slot before inserting the stones.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Insert Stones — Entry Stone First</div><div class="step-detail">Insert the entry stone (smaller angle) on the entry side. Note: when working with the pallet fork upside down (as is common under a microscope), everything is reversed. The locking corner faces outward. Start with the stone <strong>almost all the way into the slot</strong> — this is typically close to the correct position for most calibres.</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Add Exit Stone and Apply Initial Heat</div><div class="step-detail">Insert the exit stone (larger angle) on the exit side. Apply a small amount of heat to set the liquid shellac. The stones are now held for checking but can still be repositioned. A small piece of watchmaking paper folded and slipped under the guard pin holds the pallet fork stable during indexing.</div></div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-body"><div class="step-title">Index the Impulse Face — Check Lock on Both Stones</div><div class="step-detail">Set the reticle scale to 6 divisions across the impulse face. Check lock on the entry stone — should equal one division (1/6). Then check lock on the exit stone — should also equal one division. Confirm both stones are equal and correct before proceeding.</div></div></div>
+    <div class="step-item"><div class="step-num">6</div><div class="step-body"><div class="step-title">Check Inside and Outside Drop</div><div class="step-detail">Check drop on both sides at drop lock position. Both should show equal movement of the reticle scale. If equal — proceed to permanent setting. If unequal — record current stone positions, reheat the relevant stone, adjust, and recheck.</div></div></div>
+    <div class="step-item"><div class="step-num">7</div><div class="step-body"><div class="step-title">Permanently Set the Stones</div><div class="step-detail">Once all measurements are correct, add solid shellac to each slot and heat on the pallet warmer. Ensure stones are flat to the top of the pallet slots. Clean any excess shellac with a Q-tip dampened with IPA, or remove with tweezers while soft.</div></div></div>
+    <div class="step-item"><div class="step-num">8</div><div class="step-body"><div class="step-title">Install in Movement — Verify on Timer</div><div class="step-detail">Install the pallet fork and test on the e-timer. Look for clean trace lines and good amplitude. Blips on trace lines after correct stone setting are most likely dirt — not a stone adjustment issue. Confirm the movement runs and amplitude is strong.</div></div></div>
+  </div>
+</div>
+
+<!-- 15 FAULT DIAGNOSIS -->
+<div class="panel" id="p14">
+  <div class="ph">
+    <div class="ph-eye">Adjustment · Section 15</div>
+    <h1>Fault Diagnosis — Which Stone, <em>Which Direction</em></h1>
+    <p>The most important skill in pallet stone adjustment is knowing which stone to move and which direction to move it. Both are determined by what the lock and drop measurements tell you.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">LOCK DIAGNOSIS</span><div class="sdiv-line"></div><span class="sdiv-text">Reading Lock to Determine Stone Position</span></div>
+  <div class="ce-list">
+    <div class="ce-item">
+      <div class="ce-cause rose"><div class="ce-dot"></div>Lock Too Deep — &gt; 1/6 of impulse face</div>
+      <div class="ce-effect"><strong>Stone is pulled out too far</strong> from its slot. Push the stone back in. Verify: was the lock on this stone 1/3 instead of 1/6? That stone is significantly too far out.</div>
+    </div>
+    <div class="ce-item">
+      <div class="ce-cause amber"><div class="ce-dot"></div>Lock Too Shallow — &lt; 1/6 of impulse face</div>
+      <div class="ce-effect"><strong>Stone is pushed in too far</strong> (assuming no tooth wear). Pull the stone out slightly. Verify: is the locking corner of the tooth worn or rounded? This can cause apparent shallow lock even with correct stone position — tooth may be landing on the impulse face.</div>
+    </div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">DROP DIAGNOSIS</span><div class="sdiv-line"></div><span class="sdiv-text">Reading Unequal Drop</span></div>
+  <div class="ce-list">
+    <div class="ce-item">
+      <div class="ce-cause steel"><div class="ce-dot"></div>Inside Drop Smaller Than Outside Drop</div>
+      <div class="ce-effect">Entry stone is set too far out (lock too deep on entry side). Pushing the entry stone in reduces entry lock and simultaneously opens the inside drop. <strong>Moving one stone always affects the drop on that side and the lock on the same side.</strong></div>
+    </div>
+    <div class="ce-item">
+      <div class="ce-cause steel"><div class="ce-dot"></div>Outside Drop Smaller Than Inside Drop</div>
+      <div class="ce-effect">Exit stone is set too far out (lock too deep on exit side). Pushing the exit stone in reduces exit lock and opens the outside drop. Recheck inside drop after — moving the exit stone affects the exit-side measurements.</div>
+    </div>
+  </div>
+
+  <div class="callout rose"><strong>The cascade problem:</strong> adjusting one stone changes that stone's lock AND affects the opposite-side drop. Check all four measurements — lock on both stones, and both drops — after every single stone adjustment. Never assume adjusting one stone only changes one thing.</div>
+
+  <div class="callout amber"><strong>When to adjust with movable banking pins vs. fixed banking:</strong> with fixed banking, only worry about lock and drop — slide is fixed. With adjustable banking, slide (and therefore total lock) can also be corrected independently of stone position. Always understand which type of banking the movement has before planning any adjustment sequence.</div>
+</div>
+
+</main>
+</div>
+<script>
+function nav(el,id){
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).classList.add('active');
+  if(window.innerWidth<=820)document.querySelector('.sidebar').classList.remove('open');
+  document.querySelector('.main').scrollTop=0;
+}
+</script>
+</body>
+</html>
